@@ -226,6 +226,6 @@ npm run build
 
 ## Attribution & License
 
-Originally created by **Kishore B** ([Kishore-1803/Agentic-Code-Studio](https://github.com/Kishore-1803/Agentic-Code-Studio)) and licensed under the **MIT License** — see the [LICENSE](LICENSE) file for the full copyright notice and license terms.
+Originally published under **Kishore B** ([Kishore-1803/Agentic-Code-Studio](https://github.com/Kishore-1803/Agentic-Code-Studio)) and licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full copyright notices and license terms.
 
-Local maintenance, bug fixes, execution isolation hardening, automated tests, and setup documentation updates were prepared for local Windows deployment and verification.
+**Enhanced Edition & Project Maintenance:** **Saicharan Maturu** ([SaicharanMaturu/Agentic-Code-Studio-Enhanced](https://github.com/SaicharanMaturu/Agentic-Code-Studio-Enhanced)) — implemented reliability fixes, deterministic test verification, execution isolation hardening, UI state accuracy improvements, automated test suites (`pytest`), and Windows local deployment setup.
