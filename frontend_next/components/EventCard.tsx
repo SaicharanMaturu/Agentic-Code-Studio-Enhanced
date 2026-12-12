@@ -7,9 +7,10 @@ import { useState } from "react";
 interface EventCardProps {
     event: AgentEvent;
     originalCode?: string;
+    language?: string;
 }
 
-export function EventCard({ event, originalCode }: EventCardProps) {
+export function EventCard({ event, originalCode, language = "python" }: EventCardProps) {
     const [showCode, setShowCode] = useState(false);
 
     const getIcon = () => {
@@ -20,7 +21,9 @@ export function EventCard({ event, originalCode }: EventCardProps) {
             case 'tester': return <Terminal className="w-4 h-4" />;
             case 'optimizer': return <Zap className="w-4 h-4" />;
             case 'benchmarker': return <Gauge className="w-4 h-4" />;
-            case 'error': return <AlertTriangle className="w-4 h-4" />;
+            case 'error':
+            case 'system error':
+                return <AlertTriangle className="w-4 h-4" />;
             default: return <Activity className="w-4 h-4" />;
         }
     };
@@ -33,7 +36,9 @@ export function EventCard({ event, originalCode }: EventCardProps) {
             case 'tester': return 'border-green-500/30 text-green-400 bg-green-900/10 shadow-[0_0_10px_rgba(34,197,94,0.1)]';
             case 'optimizer': return 'border-purple-500/30 text-purple-400 bg-purple-900/10 shadow-[0_0_10px_rgba(168,85,247,0.1)]';
             case 'benchmarker': return 'border-cyan-500/30 text-cyan-400 bg-cyan-900/10 shadow-[0_0_10px_rgba(6,182,212,0.1)]';
-            case 'error': return 'border-red-500/30 text-red-400 bg-red-900/10 shadow-[0_0_10px_rgba(239,68,68,0.1)]';
+            case 'error':
+            case 'system error':
+                return 'border-red-500/30 text-red-400 bg-red-900/10 shadow-[0_0_10px_rgba(239,68,68,0.1)]';
             default: return 'border-slate-500/30 text-slate-400 bg-slate-900/10';
         }
     };
@@ -43,9 +48,8 @@ export function EventCard({ event, originalCode }: EventCardProps) {
         
         const status = event.metadata.status.toLowerCase();
         const isSuccess = status === 'approved' || status === 'passed';
-        const isFailure = status === 'rejected' || status === 'failed';
+        const isFailure = status === 'rejected' || status === 'failed' || status === 'error';
 
-        // Only show badge for clear success/failure states
         if (!isSuccess && !isFailure) return null;
 
         return (
@@ -79,7 +83,8 @@ export function EventCard({ event, originalCode }: EventCardProps) {
             </div>
         );
     };
-const renderVulnerabilities = () => {
+
+    const renderVulnerabilities = () => {
         if (!event.metadata?.vulnerabilities || event.metadata.vulnerabilities.length === 0) return null;
         
         return (
@@ -98,7 +103,6 @@ const renderVulnerabilities = () => {
         );
     };
 
-    
     const renderComplexity = () => {
         if (!event.metadata?.complexity) return null;
         
@@ -124,9 +128,6 @@ const renderVulnerabilities = () => {
         );
     };
 
-    // Optimization complexity display (for Optimizer and Benchmarker events)
-    const agentKey = event.agent.toLowerCase();
-    
     return (
         <motion.div 
             initial={{ opacity: 0, x: -20 }}
@@ -135,8 +136,8 @@ const renderVulnerabilities = () => {
         >
             <div className="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
-                {renderVulnerabilities()}
-                {renderComplexity()}
+            {renderVulnerabilities()}
+            {renderComplexity()}
             <div className="flex items-center justify-between mb-2 relative z-10">
                 <div className="flex items-center gap-3">
                     <div className={`p-1.5 rounded border ${getColors().split(' ').slice(0, 2).join(' ')} bg-opacity-20`}>
@@ -148,7 +149,7 @@ const renderVulnerabilities = () => {
                     {renderStatusBadge()}
                 </div>
                 <span className="ml-auto text-[10px] opacity-50 tracking-widest">
-                    {new Date().toLocaleTimeString()}
+                    {event.timestamp || ""}
                 </span>
             </div>
             <div className="pl-11 relative z-10">
@@ -182,7 +183,8 @@ const renderVulnerabilities = () => {
                                         <CodeBlock 
                                             code={event.metadata.code} 
                                             originalCode={originalCode} 
-                                            fileName="Snapshot.py"
+                                            fileName={`Snapshot (${language.toUpperCase()})`}
+                                            language={language}
                                         />
                                     </div>
                                 </motion.div>

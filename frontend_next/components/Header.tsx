@@ -1,14 +1,69 @@
-import { Bug, Zap, Cpu, Activity, ShieldCheck } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { Bug, Zap, Cpu, ShieldCheck } from "lucide-react";
 import { clsx } from "clsx";
 
 interface HeaderProps {
     mode: "fix" | "optimize" | "security";
     setMode: (mode: "fix" | "optimize" | "security") => void;
+    apiBaseUrl?: string;
 }
 
-export function Header({ mode, setMode }: HeaderProps) {
+export function Header({ mode, setMode, apiBaseUrl = "http://localhost:8000" }: HeaderProps) {
+    const [backendState, setBackendState] = useState<"checking" | "online" | "no-key" | "offline">("checking");
+
+    useEffect(() => {
+        let active = true;
+        const checkHealth = async () => {
+            try {
+                const res = await fetch(`${apiBaseUrl}/health`, { cache: "no-store" });
+                if (!res.ok) {
+                    if (active) setBackendState("offline");
+                    return;
+                }
+                const data = await res.json();
+                if (active) {
+                    setBackendState(data.api_key_configured ? "online" : "no-key");
+                }
+            } catch {
+                if (active) setBackendState("offline");
+            }
+        };
+
+        checkHealth();
+        const timer = setInterval(checkHealth, 15000);
+        return () => {
+            active = false;
+            clearInterval(timer);
+        };
+    }, [apiBaseUrl]);
+
+    const statusConfig = {
+        checking: {
+            label: "Checking Backend",
+            box: "text-slate-400 bg-slate-900/20 border-slate-600/30",
+            dot: "bg-slate-400",
+        },
+        online: {
+            label: "System Online",
+            box: "text-green-400 bg-green-900/10 border-green-500/20",
+            dot: "bg-green-500 animate-pulse shadow-[0_0_5px_#22c55e]",
+        },
+        "no-key": {
+            label: "API Key Missing",
+            box: "text-amber-400 bg-amber-900/10 border-amber-500/30",
+            dot: "bg-amber-400 animate-pulse",
+        },
+        offline: {
+            label: "Backend Offline",
+            box: "text-red-400 bg-red-900/10 border-red-500/30",
+            dot: "bg-red-500",
+        },
+    }[backendState];
+
     return (
-        <header className="h-14 bg-[#0a0a12] border-b border-blue-900/30 flex items-center justify-between px-6 z-20 relative shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+        <header className="min-h-14 py-2 bg-[#0a0a12] border-b border-blue-900/30 flex flex-wrap items-center justify-between gap-3 px-6 z-20 relative shadow-[0_0_20px_rgba(0,0,0,0.5)]">
             <div className="flex items-center gap-4">
                 <div className="w-8 h-8 bg-blue-600/20 border border-blue-500/50 rounded flex items-center justify-center shadow-[0_0_10px_rgba(37,99,235,0.3)]">
                     <Cpu className="text-blue-400 w-5 h-5" />
@@ -52,9 +107,9 @@ export function Header({ mode, setMode }: HeaderProps) {
             </div>
 
             <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-[10px] text-green-400 bg-green-900/10 px-3 py-1.5 rounded border border-green-500/20 font-mono uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_5px_#22c55e]"></span>
-                    System Online
+                <div className={`flex items-center gap-2 text-[10px] px-3 py-1.5 rounded border font-mono uppercase tracking-wider ${statusConfig.box}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`}></span>
+                    {statusConfig.label}
                 </div>
             </div>
         </header>

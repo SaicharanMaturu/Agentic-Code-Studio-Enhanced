@@ -2,16 +2,16 @@ import { useEffect, useRef } from "react";
 import { AgentEvent } from "@/app/page";
 import { Activity } from "lucide-react";
 import { EventCard } from "./EventCard";
-import { CodeBlock } from "./CodeBlock";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface TimelineProps {
     events: AgentEvent[];
     processing: boolean;
     originalCode?: string;
+    language?: string;
 }
 
-export function Timeline({ events, processing, originalCode }: TimelineProps) {
+export function Timeline({ events, processing, originalCode, language = "python" }: TimelineProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -21,7 +21,7 @@ export function Timeline({ events, processing, originalCode }: TimelineProps) {
     }, [events]);
 
     return (
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 relative" ref={scrollRef}>
+        <div className="flex-1 overflow-y-auto p-5 pt-4 space-y-5 relative" ref={scrollRef}>
             {events.length === 0 && !processing && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 pointer-events-none">
                     <div className="w-32 h-32 border border-blue-500/20 rounded-full flex items-center justify-center mb-6 relative">
@@ -45,7 +45,7 @@ export function Timeline({ events, processing, originalCode }: TimelineProps) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         transition={{ duration: 0.3, delay: index * 0.05 }}
                     >
-                        <EventCard event={event} originalCode={originalCode} />
+                        <EventCard event={event} originalCode={originalCode} language={language} />
                     </motion.div>
                 ))}
             </AnimatePresence>

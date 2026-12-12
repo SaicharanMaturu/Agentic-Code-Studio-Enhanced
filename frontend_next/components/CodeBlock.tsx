@@ -8,9 +8,31 @@ interface CodeBlockProps {
     code: string;
     originalCode?: string;
     fileName?: string;
+    language?: string;
 }
 
-export function CodeBlock({ code, originalCode, fileName = "Python Source" }: CodeBlockProps) {
+function mapPrismLanguage(language?: string): string {
+    switch ((language || "python").toLowerCase()) {
+        case "cpp":
+        case "c++":
+            return "cpp";
+        case "java":
+            return "java";
+        case "sql":
+        case "postgresql":
+        case "postgres":
+            return "sql";
+        case "javascript":
+        case "js":
+            return "javascript";
+        case "html":
+            return "markup";
+        default:
+            return "python";
+    }
+}
+
+export function CodeBlock({ code, originalCode, fileName = "Source Code", language = "python" }: CodeBlockProps) {
     const [copied, setCopied] = useState(false);
     const [showDiff, setShowDiff] = useState(!!originalCode);
     const [isSplitView, setIsSplitView] = useState(false);
@@ -118,7 +140,7 @@ export function CodeBlock({ code, originalCode, fileName = "Python Source" }: Co
                 </div>
             ) : (
                 <SyntaxHighlighter 
-                    language="python" 
+                    language={mapPrismLanguage(language)} 
                     style={vscDarkPlus}
                     customStyle={{
                         margin: 0,
